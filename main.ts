@@ -1,26 +1,31 @@
-// News Image, 28 November 2026 — the entry program.
+// Entry program for the 28 November 2026 news-image competition.
 //
-// The entry is the picture beside this file: entry.png holds a
-// JPEG (the gate tells PNG from JPEG by the first bytes; the
-// name stays entry.png either way), 1024 × 1024, drawn to sum up
-// the day's world news — the night of the 1,246 drones over
-// Ukraine, Taiwan voting under China's shadow, the blast beside
-// a school in Kunar and Spain's snap-election eve, under one
-// dated masthead. This program's whole job is to put those exact
-// bytes at /output/entry.png, identically on every run, with no
-// network.
+// Beside this file sits entry.png, the whole entry: a 1024 × 1024
+// picture whose bytes are a JPEG (the harness sniffs the format
+// from the leading bytes, so the .png name is fine either way).
+// It is a front page summing up that Saturday's world news — the
+// 1,246-drone night over Ukraine, Taiwan's local elections held
+// under Chinese military pressure, the Kunar depot blast beside
+// a school, and Spain's snap-election eve — beneath a masthead
+// dated 28 November 2026.
 //
-// Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// All this program does is deliver those bytes, unchanged, to
+// entry.png inside the output directory, on every run, offline.
+//
+// Try it locally:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { copyFileSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const entryDir = fileURLToPath(new URL('.', import.meta.url));
+const destinationDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(outDir, { recursive: true });
-const source = join(here, 'entry.png');
-const target = join(outDir, 'entry.png');
-copyFileSync(source, target);
-if (statSync(target).size !== statSync(source).size) { throw new Error('entry.png copy is incomplete'); }
+mkdirSync(destinationDir, { recursive: true });
+const sourcePath = join(entryDir, 'entry.png');
+const targetPath = join(destinationDir, 'entry.png');
+copyFileSync(sourcePath, targetPath);
+const deliveredBytes = statSync(targetPath).size;
+if (deliveredBytes !== statSync(sourcePath).size) {
+  throw new Error(`entry.png copy is incomplete: wrote ${deliveredBytes} bytes`);
+}
